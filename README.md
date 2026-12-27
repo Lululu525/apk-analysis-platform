@@ -10,6 +10,8 @@
 
 網頁與 API 由同一個服務在 8000 埠提供（前端先建置成 `FrontendUI/dist`，再由 FastAPI 一起送出），本機分析模式（`CELERY_TASK_ALWAYS_EAGER=1`）不需要 Redis。只需要公開 8000 埠。公開後任何拿到網址的人都能上傳 APK 並看到分析紀錄，展示結束請改回 Private 或停止 Codespace。
 
+帳號與紀錄：沒登入時，分析紀錄只屬於當下那個瀏覽器；註冊或登入後會自動搬進帳號，換電腦登入也看得到，別人看不到你的紀錄。帳號、紀錄和「聯絡我們」的留言都存在 `apk-platform/metadata/metadata.db`（不會被 commit）。查看留言：`python scripts/contact-messages.py`。
+
 紀錄檔在 `.logs/api.log`；若服務停了，執行 `bash scripts/codespace-start.sh` 重新啟動。改了前端程式後，執行 `npm run build --prefix FrontendUI` 再重新整理網頁。
 
 ---

@@ -1,13 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import type { SampleItem, SamplesResponse, SampleStatus } from "./api";
+import type { SampleItem, SamplesResponse, SampleStatus, User } from "./api";
 import { API_BASE, apiFetch, formatDate, pdfUrl, sleep } from "./api";
 import { StatusChip, go } from "./ui";
+import type { AuthMode } from "./ui";
 
 type Notify = (message: string, kind?: "info" | "success" | "error") => void;
 
 const PAGE_SIZE = 10;
 
-export default function Workspace({ notify }: { notify: Notify }) {
+export default function Workspace({
+  notify,
+  user,
+  onAuth,
+}: {
+  notify: Notify;
+  user: User | null;
+  onAuth: (mode: AuthMode) => void;
+}) {
   const [samples, setSamples] = useState<SampleItem[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -197,9 +206,21 @@ export default function Workspace({ notify }: { notify: Notify }) {
         <div><span className="badge">4</span><b>報告</b><span>檢視證據並下載 PDF</span></div>
       </section>
 
-      <section aria-label="最近的分析" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <section aria-label="分析紀錄" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        {!user && (
+          <div className="guest-bar">
+            <div>
+              <b>目前是訪客模式</b>
+              <span>紀錄只存在這個瀏覽器。登入或註冊後會自動保存到帳號，換電腦也看得到。</span>
+            </div>
+            <div className="guest-actions">
+              <button className="pill sm gray" onClick={() => onAuth("login")}>登入</button>
+              <button className="pill sm blue" onClick={() => onAuth("signup")}>註冊</button>
+            </div>
+          </div>
+        )}
         <div className="list-head">
-          <h2>最近的分析{total ? `（${total}）` : ""}</h2>
+          <h2>{user ? "我的分析紀錄" : "這個瀏覽器的分析"}{total ? `（${total}）` : ""}</h2>
           <label className="search">
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="7" fill="none" stroke="#86868B" strokeWidth="2" />

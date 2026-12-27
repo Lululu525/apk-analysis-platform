@@ -139,3 +139,28 @@ export function shortName(name: string) {
   const parts = name.split(".");
   return parts[parts.length - 1] || name;
 }
+
+// ── accounts ──────────────────────────────────────────────────────────────
+export type User = { id: number; email: string; name: string };
+
+const json = (body: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export async function fetchMe() {
+  return (await apiFetch<{ user: User | null }>("/v1/auth/me")).user;
+}
+export async function login(email: string, password: string) {
+  return (await apiFetch<{ user: User }>("/v1/auth/login", json({ email, password }))).user;
+}
+export async function signup(name: string, email: string, password: string) {
+  return (await apiFetch<{ user: User }>("/v1/auth/signup", json({ name, email, password }))).user;
+}
+export async function logout() {
+  await apiFetch("/v1/auth/logout", { method: "POST" });
+}
+export async function sendContact(body: { name: string; email: string; topic: string; message: string }) {
+  await apiFetch("/v1/contact", json(body));
+}

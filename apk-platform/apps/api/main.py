@@ -1,5 +1,5 @@
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import FastAPI, UploadFile, File, HTTPException, Query
+from fastapi import Depends, FastAPI, UploadFile, File, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
@@ -16,6 +16,14 @@ import threading
 from celery_app import celery_app
 from .tasks import analyze_sample_task
 from .pdf_report import download_filename
+from .auth import (
+    bind_identity,
+    can_access,
+    current_owners,
+    current_upload_owner,
+    init_auth_tables,
+    router as auth_router,
+)
 from .db import (
     init_db,
     insert_sample,
@@ -40,7 +48,7 @@ from .service import (
 )
 
 
-app = FastAPI(title="APK Analysis Platform API")
+app = FastAPI(title="APK Analysis Platform API", dependencies=[Depends(bind_identity)])
 
 app.add_middleware(
     CORSMiddleware,
@@ -77,6 +85,10 @@ ALLOWED_STATUSES = {"received", "queued", "running", "finished", "failed"}
 def on_startup():
     ensure_directories()
     init_db()
+    init_auth_tables()
+
+
+app.include_router(auth_router)
 
 
 # The built web UI (FrontendUI/dist) is served from "/" at the end of this file,
@@ -96,7 +108,8 @@ def health():
 
 def _row_or_404(sample_id: str):
     row = get_sample_by_id(sample_id)
-    if not row:
+    # Someone else's sample looks exactly like a missing one.
+    if not row or not can_access(row[6]):
         raise HTTPException(status_code=404, detail="Sample not found")
     return row
 
@@ -161,6 +174,7 @@ async def upload_apk(file: UploadFile = File(...)):
         uploaded_at=uploaded_at,
         storage_path=str(storage_path),
         status="received",
+        owner=current_upload_owner.get(),
     )
 
     return UploadResponse(
@@ -187,13 +201,15 @@ def get_samples(
     ),
 ):
     normalized_query = query.strip()
-    total = count_samples(normalized_query if normalized_query else None)
+    owners = list(current_owners.get())
+    total = count_samples(normalized_query if normalized_query else None, owners=owners)
     offset = (page - 1) * page_size
 
     rows = list_samples_paginated(
         limit=page_size,
         offset=offset,
         query=normalized_query if normalized_query else None,
+        owners=owners,
     )
 
     items = [_serialize_sample_row(row) for row in rows]
@@ -416,9 +432,8 @@ def patch_sample_status(sample_id: str, body: StatusUpdateRequest):
             detail=f"Invalid status. Allowed: {sorted(ALLOWED_STATUSES)}",
         )
 
-    updated = update_sample_status(sample_id, new_status)
-    if updated == 0:
-        raise HTTPException(status_code=404, detail="Sample not found")
+    _row_or_404(sample_id)
+    update_sample_status(sample_id, new_status)
 
     row = _row_or_404(sample_id)
     return _serialize_sample_row(row)

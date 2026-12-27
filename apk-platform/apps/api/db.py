@@ -39,6 +39,7 @@ def insert_sample(
     uploaded_at: str,
     storage_path: str,
     status: str,
+    owner: str | None = None,
 ):
     conn = get_connection()
     cur = conn.cursor()
@@ -51,11 +52,12 @@ def insert_sample(
             filename,
             uploaded_at,
             storage_path,
-            status
+            status,
+            owner
         )
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
-        (sample_id, sha256, filename, uploaded_at, storage_path, status),
+        (sample_id, sha256, filename, uploaded_at, storage_path, status, owner),
     )
 
     conn.commit()
@@ -68,7 +70,7 @@ def get_sample_by_id(sample_id: str):
 
     cur.execute(
         """
-        SELECT sample_id, sha256, filename, uploaded_at, storage_path, status
+        SELECT sample_id, sha256, filename, uploaded_at, storage_path, status, owner
         FROM samples
         WHERE sample_id = ?
         """,
@@ -118,60 +120,40 @@ def list_samples(limit: int = 20):
     return rows
 
 
-def count_samples(query: str | None = None) -> int:
-    conn = get_connection()
-    cur = conn.cursor()
-
+def _owner_filter(owners, query):
+    where, params = [], []
+    if owners is not None:
+        if not owners:
+            return "WHERE 0", []
+        where.append(f"owner IN ({','.join('?' * len(owners))})")
+        params.extend(owners)
     if query and query.strip():
+        where.append("(filename LIKE ? OR sample_id LIKE ?)")
         keyword = f"%{query.strip()}%"
-        cur.execute(
-            """
-            SELECT COUNT(*)
-            FROM samples
-            WHERE filename LIKE ?
-            """,
-            (keyword,),
-        )
-    else:
-        cur.execute(
-            """
-            SELECT COUNT(*)
-            FROM samples
-            """
-        )
+        params.extend([keyword, keyword])
+    return ("WHERE " + " AND ".join(where)) if where else "", params
 
-    total = cur.fetchone()[0]
+
+def count_samples(query: str | None = None, owners=None) -> int:
+    clause, params = _owner_filter(owners, query)
+    conn = get_connection()
+    total = conn.execute(f"SELECT COUNT(*) FROM samples {clause}", params).fetchone()[0]
     conn.close()
     return total
 
 
-def list_samples_paginated(limit: int, offset: int, query: str | None = None):
+def list_samples_paginated(limit: int, offset: int, query: str | None = None, owners=None):
+    clause, params = _owner_filter(owners, query)
     conn = get_connection()
-    cur = conn.cursor()
-
-    if query and query.strip():
-        keyword = f"%{query.strip()}%"
-        cur.execute(
-            """
-            SELECT sample_id, sha256, filename, uploaded_at, storage_path, status
-            FROM samples
-            WHERE filename LIKE ?
-            ORDER BY uploaded_at DESC
-            LIMIT ? OFFSET ?
-            """,
-            (keyword, limit, offset),
-        )
-    else:
-        cur.execute(
-            """
-            SELECT sample_id, sha256, filename, uploaded_at, storage_path, status
-            FROM samples
-            ORDER BY uploaded_at DESC
-            LIMIT ? OFFSET ?
-            """,
-            (limit, offset),
-        )
-
-    rows = cur.fetchall()
+    rows = conn.execute(
+        f"""
+        SELECT sample_id, sha256, filename, uploaded_at, storage_path, status
+        FROM samples
+        {clause}
+        ORDER BY uploaded_at DESC
+        LIMIT ? OFFSET ?
+        """,
+        [*params, limit, offset],
+    ).fetchall()
     conn.close()
     return rows

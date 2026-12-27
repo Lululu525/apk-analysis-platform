@@ -50,7 +50,7 @@ def pdf_path(sample_id: str) -> Path:
 
 
 def build_request_payload(row) -> dict:
-    sample_id, sha256, filename, uploaded_at, storage_path, status = row
+    sample_id, sha256, filename, uploaded_at, storage_path, status = row[:6]
     return {
         "schema_version": "1.0",
         "job_id": sample_id,

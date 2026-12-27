@@ -264,7 +264,7 @@ def _feature_value(features: dict[str, Any], *paths: Iterable[str]) -> Any:
 
 
 def generate_pdf_report(sample_row, report: dict[str, Any], output_pdf_path: Path) -> None:
-    sample_id, _sha256, filename, uploaded_at, _storage_path, status = sample_row
+    sample_id, _sha256, filename, uploaded_at, _storage_path, status = sample_row[:6]
     artifact_dir = output_pdf_path.parents[1] / "artifacts" / str(sample_id)
     features = _artifact_json(report, artifact_dir, "features_path", "features.json")
     ml_predictions = _artifact_json(report, artifact_dir, "ml_predictions_path", "ml_predictions.json")

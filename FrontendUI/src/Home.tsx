@@ -225,7 +225,7 @@ export default function Home() {
 
       <footer className="footer">
         <span>© 2026 Apkris · 國立臺灣科技大學 資訊工程系 專題研究</span>
-        <span>靜態分析結果僅供複核參考，不代表 App 一定存在漏洞。</span>
+        <span>靜態分析結果僅供複核參考，不代表 App 一定存在漏洞。 · <button className="foot-link" onClick={() => go({ name: "contact" })}>聯絡我們</button></span>
       </footer>
     </div>
   );
