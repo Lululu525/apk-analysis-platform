@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { go } from "./ui";
 
-const FONT = "Inter, 'Noto Sans TC', sans-serif";
 
 const TABS = [
   {
@@ -116,33 +115,53 @@ function HowTabs() {
   );
 }
 
-function HeroChain() {
+const PERMS = [
+  { id: "01-contacts", end: "allow" },
+  { id: "06-sms", end: "deny" },
+  { id: "04-location", end: "allow" },
+  { id: "08-phone", end: "deny" },
+  { id: "05-photos", end: "allow" },
+  { id: "03-mic", end: "deny" },
+  { id: "07-calendar", end: "allow" },
+  { id: "02-camera", end: "deny" },
+  { id: "09-notify", end: "allow" },
+] as const;
+const src = (id: string, state: string) => `/perm/${id}-${state}.webp`;
+
+// Four permission prompts float around the one in front, which keeps cycling:
+// it asks, then shows the answer, then moves on to the next permission.
+function HeroPermissions() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    PERMS.forEach((p) => ["ask", "allow", "deny"].forEach((s) => (new Image().src = src(p.id, s))));
+    const t = window.setInterval(() => setStep((n) => n + 1), 1600);
+    return () => window.clearInterval(t);
+  }, []);
+  const perm = PERMS[Math.floor(step / 2) % PERMS.length];
+  const state = step % 2 === 0 ? "ask" : perm.end;
+  const side = [
+    { id: "02-camera", cls: "c1" },
+    { id: "04-location", cls: "c2" },
+    { id: "03-mic", cls: "c3" },
+    { id: "05-photos", cls: "c4" },
+  ];
   return (
-    <svg
-      className="hero-chain"
-      viewBox="0 0 1100 160"
-      role="img"
-      aria-label="外部 App 經對外元件與呼叫路徑，走到敏感功能的示意圖"
-    >
-      <path d="M90 80H1010" stroke="#2F6BFF" strokeOpacity="0.35" strokeWidth="2" />
-      <path className="draw" d="M90 80H1010" stroke="#5B8CFF" strokeWidth="2" />
-      <circle className="p1" cx="90" cy="80" r="10" fill="#F5F5F7" />
-      <circle className="p2" cx="363" cy="80" r="10" fill="#F5F5F7" />
-      <circle className="p3" cx="636" cy="80" r="10" fill="#F5F5F7" />
-      <circle cx="1010" cy="80" r="14" fill="#FF9F0A" />
-      <circle cx="1010" cy="80" r="28" fill="none" stroke="#FF9F0A" strokeOpacity="0.35" strokeWidth="2" />
-      <circle className="rp" cx="1010" cy="80" r="28" fill="none" stroke="#FF9F0A" strokeWidth="2" />
-      <g className="pkt">
-        <circle cx="90" cy="80" r="6" fill="#FFFFFF" />
-        <circle cx="90" cy="80" r="14" fill="#5B8CFF" fillOpacity="0.35" />
-      </g>
-      <rect className="gd" x="796" y="64" width="32" height="32" rx="4" transform="rotate(45 812 80)" fill="#000" stroke="#FF453A" strokeWidth="2" />
-      <text x="812" y="36" fill="#FF453A" fontSize="14" textAnchor="middle" fontFamily={FONT}>權限把關？</text>
-      <text x="90" y="130" fill="#86868B" fontSize="15" textAnchor="middle" fontFamily={FONT}>外部 App</text>
-      <text x="363" y="130" fill="#86868B" fontSize="15" textAnchor="middle" fontFamily={FONT}>對外元件</text>
-      <text x="636" y="130" fill="#86868B" fontSize="15" textAnchor="middle" fontFamily={FONT}>呼叫路徑</text>
-      <text x="1010" y="138" fill="#FF9F0A" fontSize="15" textAnchor="middle" fontFamily={FONT}>敏感功能</text>
-    </svg>
+    <div className="perm-stage" aria-hidden="true">
+      <svg className="perm-rings" viewBox="0 0 800 800">
+        {[390, 300, 210, 130].map((r) => (
+          <circle key={r} cx="400" cy="400" r={r} fill="none" stroke="#3b7bd6" strokeOpacity={0.22} strokeWidth="1.2" />
+        ))}
+        <g className="orbit o1"><circle cx="400" cy="10" r="6" fill="#2dd4bf" /></g>
+        <g className="orbit o2"><circle cx="400" cy="100" r="5" fill="#2dd4bf" /></g>
+        <g className="orbit o3"><circle cx="400" cy="190" r="5" fill="#2dd4bf" /></g>
+      </svg>
+      {side.map((c) => (
+        <img key={c.id} className={`perm-card side ${c.cls}`} src={src(c.id, "ask")} alt="" />
+      ))}
+      <div className="perm-card front">
+        <img key={`${perm.id}-${state}`} className="perm-face" src={src(perm.id, state)} alt="" />
+      </div>
+    </div>
   );
 }
 
@@ -150,7 +169,7 @@ export default function Home() {
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   return (
     <div className="home">
-      <section className="hero">
+      <section className="hero split">
         <div className="hero-glow" aria-hidden="true" />
         <div className="hero-copy">
           <p className="eyebrow rise">Android App 安全檢查</p>
@@ -171,7 +190,7 @@ export default function Home() {
             </button>
           </div>
         </div>
-        <HeroChain />
+        <HeroPermissions />
       </section>
 
       <section className="stats" aria-label="研究成果">
