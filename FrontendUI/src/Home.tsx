@@ -179,7 +179,7 @@ export default function Home() {
             與惡意風險評估平台
           </h1>
           <p className="lead rise d2">
-            上傳一個 APK，Apkris 會幫你找出其他 App 也能直接打開的地方，告訴你它們旁邊有哪些敏感功能，以及哪些地方值得再檢查一次。
+            上傳一個 APK，Apkris 會幫你找出可能對外開放的元件、檢視程式中的敏感功能，並整理值得進一步確認的風險線索。
           </p>
           <div className="cta-row rise d3">
             <button className="pill lg white" onClick={() => go({ name: "analyze" })}>
@@ -198,8 +198,8 @@ export default function Home() {
         <div className="stats-grid">
           <div className="stat reveal"><b>25,358</b><span>不重複的 APK 研究樣本</span></div>
           <div className="stat reveal"><b>385</b><span>條路徑經過人工逐筆複核</span></div>
-          <div className="stat reveal"><b>74 / 83</b><span>83 條真實越權路徑中，成功找回 74 條</span></div>
-          <div className="stat reveal"><b>0.785</b><span>路徑追蹤的綜合準確度（Macro F1）</span></div>
+          <div className="stat reveal"><b>74 / 83</b><span>83 筆人工標註正例中，成功找回 74 筆</span></div>
+          <div className="stat reveal"><b>0.785</b><span>靜態呼叫鏈 Macro F1</span></div>
         </div>
       </section>
 
@@ -226,7 +226,7 @@ export default function Home() {
           <div className="tile"><span className="letter" style={{ color: "#30D158" }}>R</span><h3>外面的 App 叫得到它嗎？</h3><p>看設定檔裡這個元件有沒有開放、有沒有設權限。</p></div>
           <div className="tile"><span className="letter" style={{ color: "#BF5AF2" }}>I</span><h3>外面傳進來的資料，會影響它做的事嗎？</h3><p>例如別的 App 能不能決定它要把簡訊傳給誰。</p></div>
           <div className="tile"><span className="letter" style={{ color: "#5B8CFF" }}>S</span><h3>最後會碰到敏感功能嗎？</h3><p>研究中用靜態呼叫鏈確認；線上分析目前先列出相關的敏感功能。</p></div>
-          <div className="tile"><span className="letter" style={{ color: "#FF453A" }}>A</span><h3>中間有人把關嗎？</h3><p>做敏感的事之前，有沒有先確認對方有權限。</p></div>
+          <div className="tile"><span className="letter" style={{ color: "#FF453A" }}>A</span><h3>是否缺少有效的授權檢查？</h3><p>做敏感的事之前，有沒有先確認對方有權限。</p></div>
         </div>
       </section>
 
