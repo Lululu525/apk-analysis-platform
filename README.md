@@ -1,3 +1,19 @@
+# 用 GitHub Codespaces 開啟 Apkris（外部可連）
+
+1. 在 GitHub 打開這個 repo，切到 `feat/apkris-redesign-codespaces` 分支。
+2. 按 **Code → Codespaces → Create codespace on feat/apkris-redesign-codespaces**。
+3. 第一次建立約需 5–10 分鐘（安裝 Python 套件、中文字型與前端套件），完成後平台會自動啟動。
+4. 打開下方 **Ports** 分頁，找到 `5173 Apkris`：
+   - 點地球圖示開啟網頁。
+   - 要給別人連：在該列按右鍵 → **Port Visibility → Public**，再複製網址分享。
+5. 不用時請到 github.com/codespaces **Stop** 這個 Codespace，避免用掉免費時數。
+
+本機分析模式（`CELERY_TASK_ALWAYS_EAGER=1`）不需要 Redis。前端透過同一個網址轉送 `/v1` 到後端，所以只需要公開 5173 埠。公開後任何拿到網址的人都能上傳 APK 並看到分析紀錄，展示結束請改回 Private 或停止 Codespace。
+
+紀錄檔在 `.logs/api.log` 與 `.logs/web.log`；若服務停了，執行 `bash scripts/codespace-start.sh` 重新啟動。
+
+---
+
 # APK Analysis Platform
 
 ## Multi-page security PDF report

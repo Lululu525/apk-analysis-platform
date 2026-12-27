@@ -4,6 +4,8 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from celery.result import AsyncResult
 import uuid
+
+MAX_UPLOAD_BYTES = 100 * 1024 * 1024
 import math
 import json
 import os
@@ -133,7 +135,9 @@ async def upload_apk(file: UploadFile = File(...)):
     if not file.filename.lower().endswith(".apk"):
         raise HTTPException(status_code=400, detail="Only .apk is allowed")
 
-    data = await file.read()
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="APK larger than 100 MB is not accepted")
     if len(data) < 1024:
         raise HTTPException(
             status_code=400,

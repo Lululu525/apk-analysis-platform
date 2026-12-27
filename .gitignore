@@ -108,3 +108,5 @@ htmlcov/
 # =========================
 *.DS_Store?
 ._*
+# Codespaces logs
+.logs/

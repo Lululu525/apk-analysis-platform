@@ -74,11 +74,13 @@ def analyze_sample_task(self, sample_id: str) -> dict:
 
         report = load_json(rep_path)
         generate_pdf_report(row, report, out_pdf_path)
-        update_sample_status(sample_id, "finished")
+        # A report the engine marked as failed (e.g. not a valid APK) must not show as finished.
+        final_status = "failed" if str(report.get("status", "")).lower() == "failed" else "finished"
+        update_sample_status(sample_id, final_status)
 
         return {
             "sample_id": sample_id,
-            "status": "finished",
+            "status": final_status,
             "result_path": str(rep_path),
             "artifacts_path": str(art_path),
             "pdf_path": str(out_pdf_path) if out_pdf_path.exists() else None,
