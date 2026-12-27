@@ -11,6 +11,13 @@ if [ ! -f FrontendUI/dist/index.html ]; then
   npm run build --prefix FrontendUI > .logs/build.log 2>&1 || { echo "Build failed, see .logs/build.log"; exit 1; }
 fi
 
+# PDF reports need a TrueType Chinese font (older Codespaces were set up without one).
+if ! fc-list 2>/dev/null | grep -qi "wqy"; then
+  echo "Installing the Chinese font for PDF reports ..."
+  (sudo apt-get update -y && sudo apt-get install -y --no-install-recommends fonts-wqy-zenhei) > .logs/font.log 2>&1 \
+    || echo "  (font install failed, see .logs/font.log)"
+fi
+
 # Local analysis mode: runs analysis in a background thread, no Redis or Celery worker needed.
 export CELERY_TASK_ALWAYS_EAGER=1
 

@@ -36,24 +36,41 @@ LOW = colors.HexColor("#3B82C4")
 
 
 def _register_fonts() -> tuple[str, str]:
-    """Register a CJK font available on Windows, with portable fallbacks."""
+    """Register a font that can draw Chinese.
+
+    ReportLab only reads TrueType outlines, so the OpenType Noto Sans CJK files
+    many Linux images ship cannot be used (they fail with "postscript outlines
+    are not supported" and the report silently falls back to a Latin font).
+    """
     candidates = [
         ("C:/Windows/Fonts/msjh.ttc", "C:/Windows/Fonts/msjhbd.ttc"),
         ("C:/Windows/Fonts/mingliu.ttc", "C:/Windows/Fonts/mingliub.ttc"),
         ("C:/Windows/Fonts/simsun.ttc", "C:/Windows/Fonts/simhei.ttf"),
-        ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"),
-        ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        # Linux: TrueType CJK fonts (apt: fonts-wqy-zenhei / fonts-wqy-microhei / fonts-droid-fallback)
+        ("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", ""),
+        ("/usr/share/fonts/truetype/wqy/wqy-microhei.ttc", ""),
+        ("/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf", ""),
+        # macOS
+        ("/System/Library/Fonts/STHeiti Medium.ttc", "/System/Library/Fonts/STHeiti Medium.ttc"),
     ]
     for regular, bold in candidates:
         if Path(regular).exists():
             try:
                 pdfmetrics.registerFont(TTFont("ReportUnicode", regular, subfontIndex=0))
-                bold_path = bold if Path(bold).exists() else regular
+                bold_path = bold if bold and Path(bold).exists() else regular
                 pdfmetrics.registerFont(TTFont("ReportUnicodeBold", bold_path, subfontIndex=0))
                 return "ReportUnicode", "ReportUnicodeBold"
             except Exception:
                 continue
-    return "Helvetica", "Helvetica-Bold"
+    # No CJK file found: use the Traditional Chinese CID font every PDF reader
+    # knows, so Chinese never turns into empty boxes.
+    try:
+        from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+
+        pdfmetrics.registerFont(UnicodeCIDFont("MSung-Light"))
+        return "MSung-Light", "MSung-Light"
+    except Exception:
+        return "Helvetica", "Helvetica-Bold"
 
 
 FONT, FONT_BOLD = _register_fonts()

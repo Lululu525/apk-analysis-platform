@@ -130,7 +130,10 @@ def _ensure_pdf_for_sample(sample_row):
     rep_path = _result_path(sample_id)
     out_pdf_path = _pdf_path(sample_id)
 
-    if out_pdf_path.exists():
+    # Reuse a cached PDF only if it was made by the current report code, so a
+    # fix to the report (fonts, layout) also reaches reports made earlier.
+    report_code = Path(__file__).with_name("pdf_report.py")
+    if out_pdf_path.exists() and out_pdf_path.stat().st_mtime >= report_code.stat().st_mtime:
         return out_pdf_path
 
     if not rep_path.exists():

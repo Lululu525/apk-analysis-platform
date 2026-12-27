@@ -13,6 +13,13 @@ pip install -q -r requirements.txt > .logs/pip.log 2>&1 || echo "  (pip reported
 npm ci --prefix FrontendUI > .logs/npm.log 2>&1 || true
 npm run build --prefix FrontendUI > .logs/build.log 2>&1 || { echo "Build failed, see .logs/build.log"; exit 1; }
 
+# PDF reports need a TrueType Chinese font (older Codespaces were set up without one).
+if ! fc-list 2>/dev/null | grep -qi "wqy"; then
+  echo "Installing the Chinese font for PDF reports ..."
+  (sudo apt-get update -y && sudo apt-get install -y --no-install-recommends fonts-wqy-zenhei) > .logs/font.log 2>&1 \
+    || echo "  (font install failed, see .logs/font.log)"
+fi
+
 echo "[3/4] Stopping the old server ..."
 pkill -f "uvicorn apps.api.main:app" 2>/dev/null || true
 for _ in $(seq 1 20); do
