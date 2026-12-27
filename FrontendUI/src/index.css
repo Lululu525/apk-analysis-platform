@@ -475,3 +475,4 @@ code, .mono { font-family: var(--mono); }
 @media (max-width: 560px) {
   .funnel, .m-risa { grid-template-columns: 1fr; }
 }
+.stats-note { text-align: center; font-size: 12px; font-weight: 600; letter-spacing: .2em; color: var(--muted-2); margin-bottom: 28px; }

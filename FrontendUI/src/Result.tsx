@@ -226,7 +226,7 @@ export default function Result({ id }: { id: string }) {
             <div className="chain" key={path.key}>
               <div className="node ext n1"><small>外部</small><b>任一第三方 App</b><span>透過 Intent／IPC 觸發</span></div>
               <div className="node mid n2"><small>入口 · {path.entryKind}</small><b>{shortName(path.entry)}</b><span className="mono" style={{ fontSize: 11, overflowWrap: "anywhere" }}>{path.entry}</span><span>exported，未要求權限</span></div>
-              <div className="node unknown n3"><small>caller</small><b>待呼叫鏈分析</b><span>此版本尚未追蹤中間方法</span></div>
+              <div className="node unknown n3"><small>caller</small><b>待呼叫鏈分析</b><span>呼叫鏈已於離線研究完成，尚未串接線上分析</span></div>
               <div className="node sink n4"><small>敏感能力</small><b>{path.sink}</b><span>{path.sinkNote}</span></div>
             </div>
             <div className="risa">

@@ -14,7 +14,7 @@ const TABS = [
     steps: [
       ["上傳", "建立樣本識別碼與 SHA-256。"],
       ["解析", "讀取 Manifest、元件、Intent Filter 與 DEX。"],
-      ["判定", "規則、模型與呼叫鏈各自給出結果。"],
+      ["判定", "Manifest 規則判斷元件是否對外開放，並標出敏感 API 線索。"],
       ["報告", "整理成中文 PDF，可直接下載。"],
     ],
     button: "開始分析",
@@ -24,13 +24,13 @@ const TABS = [
     n: "02",
     label: "看懂結果",
     kicker: "RESULT",
-    title: "每條路徑，都看得到證據",
-    highlight: "從外部入口一路追到敏感 API。",
+    title: "每個對外入口，都附上證據",
+    highlight: "看得到入口、相關權限與敏感 API 線索。",
     steps: [
-      ["入口", "哪個元件被 export、誰都能叫得到。"],
-      ["caller", "入口之後經過哪些方法。"],
-      ["sink", "最後碰到哪個敏感 API 或權限。"],
-      ["R / I / S / A", "四個條件逐項標示成立、有線索或待確認。"],
+      ["入口", "哪個元件對外開放，外部 App 叫得到。"],
+      ["caller", "中間呼叫方法目前標示「待呼叫鏈分析」；呼叫鏈已在離線研究完成。"],
+      ["敏感能力", "與入口相關的危險權限或敏感 API 線索。"],
+      ["R / I / S / A", "R 由規則自動判定；其餘標示有線索或待確認，交給人工複核。"],
     ],
     button: "看判定方式",
   },
@@ -84,7 +84,7 @@ function HowTabs() {
                 <b>demo_app.apk</b>
                 <span>4.2 MB · SHA-256 3f9a…c21e</span>
               </div>
-              {["解析 Manifest", "解析 DEX", "規則與模型", "產生報告"].map((t, i) => (
+              {["解析 Manifest", "解析 DEX", "規則判定", "產生報告"].map((t, i) => (
                 <div className="mock-row" key={t} style={{ animationDelay: `${i * 0.35}s` }}>
                   <span className="dot" />
                   {t}
@@ -97,9 +97,9 @@ function HowTabs() {
               <div className="mock-chain">
                 <div><small>入口</small><b>ExportedActivity</b></div>
                 <em>→</em>
-                <div><small>caller</small><b>handleIntent()</b></div>
+                <div><small>caller</small><b>待呼叫鏈分析</b></div>
                 <em>→</em>
-                <div className="sink"><small>sink</small><b>sendTextMessage</b></div>
+                <div className="sink"><small>敏感能力</small><b>SEND_SMS</b></div>
               </div>
               <div className="mock-risa">
                 <span className="ok">R 成立</span>
@@ -157,10 +157,10 @@ export default function Home() {
           <h1 className="rise d1">
             權限清單之外，
             <br />
-            看見真正的路徑。
+            看見對外開放的入口。
           </h1>
           <p className="lead rise d2">
-            Apkris 追蹤外部 App 能否從元件入口，沿著呼叫鏈走到敏感 API，並把每一步的證據攤開給你看。
+            Apkris 找出 App 中外部可觸發的元件，標示相關的危險權限與敏感 API 線索，並說明哪些地方需要人工複核。
           </p>
           <div className="cta-row rise d3">
             <button className="pill lg white" onClick={() => go({ name: "analyze" })}>
@@ -175,6 +175,7 @@ export default function Home() {
       </section>
 
       <section className="stats" aria-label="研究成果">
+        <p className="stats-note">離線研究評估結果</p>
         <div className="stats-grid">
           <div className="stat reveal"><b>25,358</b><span>去重後的 APK 研究資料集</span></div>
           <div className="stat reveal"><b>385</b><span>筆人工審查的元件路徑</span></div>
@@ -205,7 +206,7 @@ export default function Home() {
         <div className="tiles reveal">
           <div className="tile"><span className="letter" style={{ color: "#30D158" }}>R</span><h3>外部到得了嗎？</h3><p>Manifest 規則檢查 exported 與權限。</p></div>
           <div className="tile"><span className="letter" style={{ color: "#BF5AF2" }}>I</span><h3>輸入有影響嗎？</h3><p>外部觸發能否改變通往敏感 API 的流程。</p></div>
-          <div className="tile"><span className="letter" style={{ color: "#5B8CFF" }}>S</span><h3>走得到敏感 API 嗎？</h3><p>靜態呼叫鏈從 sink 反向找回入口。</p></div>
+          <div className="tile"><span className="letter" style={{ color: "#5B8CFF" }}>S</span><h3>走得到敏感 API 嗎？</h3><p>離線研究以靜態呼叫鏈檢查；線上分析目前提供敏感 API 線索。</p></div>
           <div className="tile"><span className="letter" style={{ color: "#FF453A" }}>A</span><h3>途中有把關嗎？</h3><p>確認敏感分支前是否有有效授權檢查。</p></div>
         </div>
       </section>
@@ -217,9 +218,9 @@ export default function Home() {
           <button className="link-btn" onClick={() => go({ name: "analyze" })}>開始分析 ›</button>
         </div>
         <div className="d reveal">
-          <h3>分數不會蓋過證據</h3>
-          <p>規則、模型與呼叫鏈分開呈現。看不清楚的地方，就標成「待確認」。</p>
-          <button className="link-btn" onClick={() => go({ name: "method" })}>看研究方法與結果 ›</button>
+          <h3>結果不會說得比證據多</h3>
+          <p>規則能確定的才標成立，其餘標成「有線索」或「待確認」，交給人工複核。</p>
+          <button className="link-btn" onClick={() => go({ name: "method" })}>看離線研究結果 ›</button>
         </div>
       </section>
 

@@ -95,7 +95,7 @@ export default function Method() {
       <div className="page-title rise">
         <p className="mini-kicker">RESEARCH</p>
         <h1>研究方法</h1>
-        <p>Apkris 怎麼判斷一條元件路徑是不是越權，以及三類方法和人工判定比起來表現如何。</p>
+        <p>Apkris 怎麼判斷一條元件路徑是不是越權，以及三類方法和人工判定比起來表現如何。以下皆為離線研究評估結果。</p>
       </div>
 
       <section className="m-question rise d1">
@@ -183,7 +183,7 @@ export default function Method() {
       <section className="m-cta">
         <div>
           <h2>用自己的 APK 試試看</h2>
-          <p>平台目前展示的是上傳、解析、規則判定到 PDF 報告的流程。</p>
+          <p>線上分析目前提供 Manifest 規則判定、敏感 API 線索與 PDF 報告；本頁的靜態呼叫鏈、MLP 與 SLB 為離線研究結果。</p>
         </div>
         <button className="pill lg blue" onClick={() => go({ name: "analyze" })}>開始分析 →</button>
       </section>
