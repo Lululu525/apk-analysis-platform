@@ -6,6 +6,7 @@ export type Route =
   | { name: "home" }
   | { name: "analyze" }
   | { name: "contact" }
+  | { name: "method" }
   | { name: "result"; id: string };
 
 export function parseRoute(hash: string): Route {
@@ -14,6 +15,7 @@ export function parseRoute(hash: string): Route {
   if (m) return { name: "result", id: m[1] };
   if (path.startsWith("/analyze")) return { name: "analyze" };
   if (path.startsWith("/contact")) return { name: "contact" };
+  if (path.startsWith("/method")) return { name: "method" };
   return { name: "home" };
 }
 
@@ -76,6 +78,7 @@ export function Nav({
   const links: { label: string; to: Route; active: boolean }[] = [
     { label: "首頁", to: { name: "home" }, active: route.name === "home" },
     { label: "APK 分析", to: { name: "analyze" }, active: route.name === "analyze" || route.name === "result" },
+    { label: "研究方法", to: { name: "method" }, active: route.name === "method" },
     { label: "聯絡我們", to: { name: "contact" }, active: route.name === "contact" },
   ];
   return (

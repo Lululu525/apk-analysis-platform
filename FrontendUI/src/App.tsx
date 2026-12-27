@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AuthModal from "./AuthModal";
 import Contact from "./Contact";
 import Home from "./Home";
+import Method from "./Method";
 import Result from "./Result";
 import Workspace from "./Workspace";
 import type { User } from "./api";
@@ -62,6 +63,7 @@ export default function App() {
         <Workspace key={user?.id ?? "guest"} notify={notify} user={user} onAuth={setAuth} />
       )}
       {route.name === "contact" && <Contact user={user} />}
+      {route.name === "method" && <Method />}
       {route.name === "result" && <Result key={`${route.id}-${user?.id ?? "guest"}`} id={route.id} />}
       {auth && (
         <AuthModal

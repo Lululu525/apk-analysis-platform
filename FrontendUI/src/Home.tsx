@@ -219,7 +219,7 @@ export default function Home() {
         <div className="d reveal">
           <h3>分數不會蓋過證據</h3>
           <p>規則、模型與呼叫鏈分開呈現。看不清楚的地方，就標成「待確認」。</p>
-          <button className="link-btn" onClick={() => scrollTo("evidence")}>了解判定方式 ›</button>
+          <button className="link-btn" onClick={() => go({ name: "method" })}>看研究方法與結果 ›</button>
         </div>
       </section>
 
