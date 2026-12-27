@@ -481,3 +481,4 @@ code, .mono { font-family: var(--mono); }
 @keyframes riseSoft { from { opacity: .35; transform: translateY(14px); } }
 .hero .rise { animation: riseSoft .55s cubic-bezier(.2, .7, .2, 1) both; }
 .hero .rise.d1 { animation-delay: .05s; } .hero .rise.d2 { animation-delay: .12s; } .hero .rise.d3 { animation-delay: .2s; }
+@media (max-width: 560px) { .hero h1 { font-size: min(9.6vw, 44px); line-height: 1.15; } }

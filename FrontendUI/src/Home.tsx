@@ -155,9 +155,9 @@ export default function Home() {
         <div className="hero-copy">
           <p className="eyebrow rise">Android App 安全檢查</p>
           <h1 className="rise d1">
-            你的 App，
+            權限越權行為分析
             <br />
-            有沒有忘記關的門？
+            與惡意風險評估平台
           </h1>
           <p className="lead rise d2">
             上傳一個 APK，Apkris 會幫你找出其他 App 也能直接打開的地方，告訴你它們旁邊有哪些敏感功能，以及哪些地方值得再檢查一次。
