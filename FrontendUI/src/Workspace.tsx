@@ -144,7 +144,7 @@ export default function Workspace({
       <div className="page-title rise">
         <p className="mini-kicker">ANALYZE</p>
         <h1>APK 分析</h1>
-        <p>上傳 Android 安裝檔，平台會解析 Manifest 與程式碼，找出對外開放的元件與相關的敏感 API 線索。</p>
+        <p>上傳 Android 安裝檔，我們會幫你找出其他 App 也能直接打開的地方，以及它們旁邊的敏感功能。</p>
       </div>
 
       <section
@@ -200,10 +200,10 @@ export default function Workspace({
       </section>
 
       <section className="steps rise d2" aria-label="分析流程">
-        <div><span className="badge">1</span><b>上傳</b><span>建立樣本識別碼與 SHA-256</span></div>
-        <div><span className="badge">2</span><b>解析</b><span>讀取 Manifest、元件與 DEX</span></div>
-        <div><span className="badge">3</span><b>判定</b><span>Manifest 規則判定並標出敏感 API 線索</span></div>
-        <div><span className="badge">4</span><b>報告</b><span>檢視證據並下載 PDF</span></div>
+        <div><span className="badge">1</span><b>上傳</b><span>幫檔案建立專屬編號</span></div>
+        <div><span className="badge">2</span><b>拆開來看</b><span>讀取設定檔與程式碼</span></div>
+        <div><span className="badge">3</span><b>找出風險</b><span>標出開放的元件與敏感功能</span></div>
+        <div><span className="badge">4</span><b>拿到報告</b><span>看判斷依據，下載 PDF</span></div>
       </section>
 
       <section aria-label="分析紀錄" style={{ display: "flex", flexDirection: "column", gap: 16 }}>

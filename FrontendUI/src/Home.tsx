@@ -9,13 +9,13 @@ const TABS = [
     n: "01",
     label: "上傳分析",
     kicker: "ANALYZE",
-    title: "拖進一個 APK，剩下交給平台",
-    highlight: "不用安裝 App，也不用準備測試機。",
+    title: "把 APK 拖進來，剩下的交給我們",
+    highlight: "不用安裝，也不用準備測試手機。",
     steps: [
-      ["上傳", "建立樣本識別碼與 SHA-256。"],
-      ["解析", "讀取 Manifest、元件、Intent Filter 與 DEX。"],
-      ["判定", "Manifest 規則判斷元件是否對外開放，並標出敏感 API 線索。"],
-      ["報告", "整理成中文 PDF，可直接下載。"],
+      ["上傳", "幫檔案建立一個專屬編號，之後隨時找得回來。"],
+      ["拆開來看", "讀取 App 的設定檔和程式碼，列出它有哪些元件。"],
+      ["找出風險", "看哪些元件別的 App 也叫得動，旁邊又用到哪些敏感功能。"],
+      ["拿到報告", "整理成一份中文 PDF，下載就能轉給開發者。"],
     ],
     button: "開始分析",
   },
@@ -24,15 +24,15 @@ const TABS = [
     n: "02",
     label: "看懂結果",
     kicker: "RESULT",
-    title: "每個對外入口，都附上證據",
-    highlight: "看得到入口、相關權限與敏感 API 線索。",
+    title: "每個發現，都告訴你為什麼",
+    highlight: "不只給一個分數，也讓你看到判斷的依據。",
     steps: [
-      ["入口", "哪個元件對外開放，外部 App 叫得到。"],
-      ["caller", "中間呼叫方法目前標示「待呼叫鏈分析」；呼叫鏈已在離線研究完成。"],
-      ["敏感能力", "與入口相關的危險權限或敏感 API 線索。"],
-      ["R / I / S / A", "R 由規則自動判定；其餘標示有線索或待確認，交給人工複核。"],
+      ["入口", "哪個元件是開著的，外面的 App 可以直接叫它。"],
+      ["中間經過哪裡", "這一段我們已在研究中做出來，還沒放進線上分析，所以先標「待呼叫鏈分析」。"],
+      ["可能碰到什麼", "這個 App 握有的敏感權限，例如傳簡訊、讀聯絡人。"],
+      ["哪些已確定", "能確定的會標「成立」，還不能確定的會老實標「待確認」。"],
     ],
-    button: "看判定方式",
+    button: "看我們怎麼判斷",
   },
 ] as const;
 
@@ -84,7 +84,7 @@ function HowTabs() {
                 <b>demo_app.apk</b>
                 <span>4.2 MB · SHA-256 3f9a…c21e</span>
               </div>
-              {["解析 Manifest", "解析 DEX", "規則判定", "產生報告"].map((t, i) => (
+              {["讀取設定檔", "讀取程式碼", "找出開放的元件", "產生報告"].map((t, i) => (
                 <div className="mock-row" key={t} style={{ animationDelay: `${i * 0.35}s` }}>
                   <span className="dot" />
                   {t}
@@ -107,7 +107,7 @@ function HowTabs() {
                 <span className="info">S 有線索</span>
                 <span className="warn">A 待確認</span>
               </div>
-              <div className="mock-note">未受保護的 Activity 可被外部 App 觸發，建議設定 exported=false 或加上權限。</div>
+              <div className="mock-note">這個畫面沒有上鎖，其他 App 可以直接打開它。建議設定 exported=false，或加上權限保護。</div>
             </div>
           )}
         </div>
@@ -153,21 +153,21 @@ export default function Home() {
       <section className="hero">
         <div className="hero-glow" aria-hidden="true" />
         <div className="hero-copy">
-          <p className="eyebrow rise">ANDROID 元件越權分析</p>
+          <p className="eyebrow rise">ANDROID APP 安全檢查</p>
           <h1 className="rise d1">
-            權限清單之外，
+            你的 App，
             <br />
-            看見對外開放的入口。
+            有沒有忘記關的門？
           </h1>
           <p className="lead rise d2">
-            Apkris 找出 App 中外部可觸發的元件，標示相關的危險權限與敏感 API 線索，並說明哪些地方需要人工複核。
+            上傳一個 APK，Apkris 會幫你找出其他 App 也能直接打開的地方，告訴你它們旁邊有哪些敏感功能，以及哪些地方值得再檢查一次。
           </p>
           <div className="cta-row rise d3">
             <button className="pill lg white" onClick={() => go({ name: "analyze" })}>
               上傳 APK 分析
             </button>
             <button className="pill lg glass" onClick={() => scrollTo("evidence")}>
-              了解判定方式
+              看看怎麼判斷
             </button>
           </div>
         </div>
@@ -175,58 +175,58 @@ export default function Home() {
       </section>
 
       <section className="stats" aria-label="研究成果">
-        <p className="stats-note">離線研究評估結果</p>
+        <p className="stats-note">我們的研究成果（離線評估）</p>
         <div className="stats-grid">
-          <div className="stat reveal"><b>25,358</b><span>去重後的 APK 研究資料集</span></div>
-          <div className="stat reveal"><b>385</b><span>筆人工審查的元件路徑</span></div>
-          <div className="stat reveal"><b>74 / 83</b><span>呼叫鏈找回的越權正例</span></div>
-          <div className="stat reveal"><b>0.785</b><span>靜態呼叫鏈 Macro F1</span></div>
+          <div className="stat reveal"><b>25,358</b><span>顆 APK 組成的研究資料集</span></div>
+          <div className="stat reveal"><b>385</b><span>條路徑由我們逐筆人工檢查</span></div>
+          <div className="stat reveal"><b>74 / 83</b><span>83 個越權案例中，呼叫鏈找回了 74 個</span></div>
+          <div className="stat reveal"><b>0.785</b><span>靜態呼叫鏈拿到的 Macro F1</span></div>
         </div>
       </section>
 
       <section className="band light" id="how">
         <p className="kicker">HOW IT WORKS</p>
         <h2 className="reveal">
-          上傳一個檔案，
+          只要上傳一個檔案，
           <br />
-          拿回一份有證據的報告。
+          就能拿回一份看得懂的報告。
         </h2>
-        <p className="sub">APK 只做靜態解析，不會被安裝或執行。分析在背景完成，進度隨時可查。</p>
+        <p className="sub">我們只讀檔案內容，不會安裝或執行你的 App。分析會在背景進行，你可以隨時回來看進度。</p>
         <HowTabs />
       </section>
 
       <section className="band dark" id="evidence">
         <p className="kicker">EVIDENCE FRAMEWORK</p>
         <h2 className="reveal">
-          四個問題，
+          我們會確認四件事，
           <br />
-          全部成立才算越權。
+          全部符合才算有風險。
         </h2>
-        <p className="sub">每條路徑都依序檢查。只要有一項被明確否定，就不會被誤判成漏洞。</p>
+        <p className="sub">只要有一件不符合，就不會把它當成漏洞，盡量避免誤報。</p>
         <div className="tiles reveal">
-          <div className="tile"><span className="letter" style={{ color: "#30D158" }}>R</span><h3>外部到得了嗎？</h3><p>Manifest 規則檢查 exported 與權限。</p></div>
-          <div className="tile"><span className="letter" style={{ color: "#BF5AF2" }}>I</span><h3>輸入有影響嗎？</h3><p>外部觸發能否改變通往敏感 API 的流程。</p></div>
-          <div className="tile"><span className="letter" style={{ color: "#5B8CFF" }}>S</span><h3>走得到敏感 API 嗎？</h3><p>離線研究以靜態呼叫鏈檢查；線上分析目前提供敏感 API 線索。</p></div>
-          <div className="tile"><span className="letter" style={{ color: "#FF453A" }}>A</span><h3>途中有把關嗎？</h3><p>確認敏感分支前是否有有效授權檢查。</p></div>
+          <div className="tile"><span className="letter" style={{ color: "#30D158" }}>R</span><h3>外面的 App 叫得到它嗎？</h3><p>看設定檔裡這個元件有沒有開放、有沒有設權限。</p></div>
+          <div className="tile"><span className="letter" style={{ color: "#BF5AF2" }}>I</span><h3>外面傳進來的資料，會影響它做的事嗎？</h3><p>例如別的 App 能不能決定它要把簡訊傳給誰。</p></div>
+          <div className="tile"><span className="letter" style={{ color: "#5B8CFF" }}>S</span><h3>最後會碰到敏感功能嗎？</h3><p>研究中用靜態呼叫鏈確認；線上分析目前先列出相關的敏感功能。</p></div>
+          <div className="tile"><span className="letter" style={{ color: "#FF453A" }}>A</span><h3>中間有人把關嗎？</h3><p>做敏感的事之前，有沒有先確認對方有權限。</p></div>
         </div>
       </section>
 
       <section className="duo" aria-label="報告">
         <div className="l reveal">
-          <h3>中文 PDF 報告</h3>
-          <p>風險摘要、證據與修正建議，下載後直接交給開發團隊。</p>
+          <h3>一份中文 PDF 報告</h3>
+          <p>風險重點、判斷依據和修改建議都在裡面，下載後直接轉給開發者就好。</p>
           <button className="link-btn" onClick={() => go({ name: "analyze" })}>開始分析 ›</button>
         </div>
         <div className="d reveal">
-          <h3>結果不會說得比證據多</h3>
-          <p>規則能確定的才標成立，其餘標成「有線索」或「待確認」，交給人工複核。</p>
-          <button className="link-btn" onClick={() => go({ name: "method" })}>看離線研究結果 ›</button>
+          <h3>不確定的，我們不會說得很確定</h3>
+          <p>能確定的才標「成立」，其他會標「有線索」或「待確認」，提醒你再看一眼。</p>
+          <button className="link-btn" onClick={() => go({ name: "method" })}>看我們的研究結果 ›</button>
         </div>
       </section>
 
       <footer className="footer">
         <span>© 2026 Apkris · 國立臺灣科技大學 資訊工程系 專題研究</span>
-        <span>靜態分析結果僅供複核參考，不代表 App 一定存在漏洞。 · <button className="foot-link" onClick={() => go({ name: "contact" })}>聯絡我們</button></span>
+        <span>分析結果是幫你找出值得檢查的地方，不代表 App 一定有漏洞。 · <button className="foot-link" onClick={() => go({ name: "contact" })}>聯絡我們</button></span>
       </footer>
     </div>
   );
