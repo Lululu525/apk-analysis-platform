@@ -12,7 +12,7 @@
 
 帳號與紀錄：沒登入時，分析紀錄只屬於當下那個瀏覽器；註冊或登入後會自動搬進帳號，換電腦登入也看得到，別人看不到你的紀錄。帳號、紀錄和「聯絡我們」的留言都存在 `apk-platform/metadata/metadata.db`（不會被 commit）。查看留言：`python scripts/contact-messages.py`。
 
-紀錄檔在 `.logs/api.log`；若服務停了，執行 `bash scripts/codespace-start.sh` 重新啟動。改了前端程式後，執行 `npm run build --prefix FrontendUI` 再重新整理網頁。
+紀錄檔在 `.logs/api.log`；若服務停了，或要更新到最新程式，執行 `bash scripts/codespace-restart.sh`（會自動更新、建置、重啟並顯示網址）。改了前端程式後，執行 `npm run build --prefix FrontendUI` 再重新整理網頁。
 
 ---
 
