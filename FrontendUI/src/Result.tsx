@@ -176,7 +176,7 @@ export default function Result({ id }: { id: string }) {
               </div>
               <h1 className="rise">{headline}</h1>
               <p className="meta">
-                {sample?.filename ?? id}
+                {sample?.filename ?? id} · 樣本編號 {id.slice(0, 8)}
                 {sample?.sha256 ? ` · SHA-256 ${sample.sha256.slice(0, 12)}` : ""}
                 {report?.finished_at ? ` · ${formatDate(report.finished_at)}` : ""}
               </p>

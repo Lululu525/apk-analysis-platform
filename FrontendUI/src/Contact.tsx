@@ -39,7 +39,6 @@ export default function Contact({ user }: { user: User | null }) {
   return (
     <main className="page">
       <div className="page-title rise">
-        <p className="mini-kicker">CONTACT</p>
         <h1>聯絡我們</h1>
         <p>使用上遇到問題、發現分析結果不對，或想討論研究合作，都可以留言給我們。</p>
       </div>
@@ -47,9 +46,9 @@ export default function Contact({ user }: { user: User | null }) {
       <div className="contact rise d1">
         <aside className="contact-info">
           <div className="info-card soft">
-            <p className="mini-kicker">TIPS</p>
+            <p className="mini-kicker">小提醒</p>
             <h3>回報分析錯誤時</h3>
-            <p>請附上樣本 ID（在結果頁網址 <code>#/result/</code> 後面），我們才能找到那一次的分析。</p>
+            <p>請附上該次分析的「樣本編號」（可在分析結果頁的標題下方找到），方便我們快速找到問題。</p>
           </div>
         </aside>
 
@@ -68,19 +67,19 @@ export default function Contact({ user }: { user: User | null }) {
             </div>
           ) : (
             <form onSubmit={submit} className="form">
-              <h2 className="form-step"><span className="badge">1</span>你的聯絡方式</h2>
+              <h2 className="form-step"><span className="badge">1</span>如何聯絡你</h2>
               <div className="form-row">
                 <label>
                   <span>姓名 <em>*</em></span>
-                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder="怎麼稱呼你" maxLength={60} required autoComplete="name" />
+                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder="請問該怎麼稱呼你？" maxLength={60} required autoComplete="name" />
                 </label>
                 <label>
                   <span>Email <em>*</em></span>
-                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="我們會回覆到這裡" required autoComplete="email" />
+                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="請輸入常用 Email，我們會回覆到這裡" required autoComplete="email" />
                 </label>
               </div>
 
-              <h2 className="form-step"><span className="badge">2</span>想詢問的事</h2>
+              <h2 className="form-step"><span className="badge">2</span>想告訴我們的事</h2>
               <div className="topics" role="radiogroup" aria-label="問題類型">
                 {TOPICS.map((t) => (
                   <button
@@ -100,7 +99,7 @@ export default function Contact({ user }: { user: User | null }) {
                 <textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="請描述你遇到的情況，越具體越好"
+                  placeholder="請盡量詳細描述你遇到的情況或建議"
                   rows={6}
                   minLength={5}
                   maxLength={3000}

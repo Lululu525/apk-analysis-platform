@@ -60,7 +60,7 @@ export default function AuthModal({
         <p className="modal-sub">
           {isLogin
             ? "登入後就能看到你帳號裡保存的分析紀錄。"
-            : "註冊後分析紀錄會保存在帳號裡，換電腦也看得到。"}
+            : "建立帳號後，分析紀錄會保存在帳號裡，換裝置也能隨時查看。"}
         </p>
 
         <div className="seg sm" role="tablist" aria-label="登入或註冊">

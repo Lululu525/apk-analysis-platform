@@ -8,11 +8,11 @@ const TABS = [
     id: "upload",
     n: "01",
     label: "上傳分析",
-    kicker: "ANALYZE",
+    kicker: "上傳步驟",
     title: "把 APK 拖進來，剩下的交給我們",
     highlight: "不用安裝，也不用準備測試手機。",
     steps: [
-      ["上傳", "幫檔案建立一個專屬編號，之後隨時找得回來。"],
+      ["上傳", "替檔案建立專屬編號與指紋，方便之後追蹤。"],
       ["拆開來看", "讀取 App 的設定檔和程式碼，列出它有哪些元件。"],
       ["找出風險", "看哪些元件別的 App 也叫得動，旁邊又用到哪些敏感功能。"],
       ["拿到報告", "整理成一份中文 PDF，下載就能轉給開發者。"],
@@ -23,14 +23,14 @@ const TABS = [
     id: "read",
     n: "02",
     label: "看懂結果",
-    kicker: "RESULT",
+    kicker: "報告內容",
     title: "每個發現，都告訴你為什麼",
     highlight: "不只給一個分數，也讓你看到判斷的依據。",
     steps: [
-      ["入口", "哪個元件是開著的，外面的 App 可以直接叫它。"],
-      ["中間經過哪裡", "這一段我們已在研究中做出來，還沒放進線上分析，所以先標「待呼叫鏈分析」。"],
-      ["可能碰到什麼", "這個 App 握有的敏感權限，例如傳簡訊、讀聯絡人。"],
-      ["哪些已確定", "能確定的會標「成立」，還不能確定的會老實標「待確認」。"],
+      ["入口", "檢查哪些元件對外開放，是否任何 App 都能直接啟動。"],
+      ["傳遞路徑", "請求進來後經過哪些函式。這部分已在研究中完成，尚未放進線上分析，所以先標示「待呼叫鏈分析」。"],
+      ["敏感功能", "最後可能觸發哪些關鍵功能或系統權限，例如傳簡訊、讀聯絡人。"],
+      ["確認程度", "能確定的會標「成立」，無法確定的會誠實標示「待確認」。"],
     ],
     button: "看我們怎麼判斷",
   },
@@ -97,9 +97,9 @@ function HowTabs() {
               <div className="mock-chain">
                 <div><small>入口</small><b>ExportedActivity</b></div>
                 <em>→</em>
-                <div><small>caller</small><b>待呼叫鏈分析</b></div>
+                <div><small>傳遞路徑</small><b>待呼叫鏈分析</b></div>
                 <em>→</em>
-                <div className="sink"><small>敏感能力</small><b>SEND_SMS</b></div>
+                <div className="sink"><small>敏感功能</small><b>SEND_SMS</b></div>
               </div>
               <div className="mock-risa">
                 <span className="ok">R 成立</span>
@@ -107,7 +107,7 @@ function HowTabs() {
                 <span className="info">S 有線索</span>
                 <span className="warn">A 待確認</span>
               </div>
-              <div className="mock-note">這個畫面沒有上鎖，其他 App 可以直接打開它。建議設定 exported=false，或加上權限保護。</div>
+              <div className="mock-note">這個頁面元件目前對外開放且缺少保護，外部 App 可以直接呼叫。建議將 exported 設為 false，或補上權限限制。</div>
             </div>
           )}
         </div>
@@ -122,7 +122,7 @@ function HeroChain() {
       className="hero-chain"
       viewBox="0 0 1100 160"
       role="img"
-      aria-label="外部 App 經元件入口與 caller，走到敏感 API 的呼叫鏈"
+      aria-label="外部 App 經對外元件與呼叫路徑，走到敏感功能的示意圖"
     >
       <path d="M90 80H1010" stroke="#2F6BFF" strokeOpacity="0.35" strokeWidth="2" />
       <path className="draw" d="M90 80H1010" stroke="#5B8CFF" strokeWidth="2" />
@@ -137,11 +137,11 @@ function HeroChain() {
         <circle cx="90" cy="80" r="14" fill="#5B8CFF" fillOpacity="0.35" />
       </g>
       <rect className="gd" x="796" y="64" width="32" height="32" rx="4" transform="rotate(45 812 80)" fill="#000" stroke="#FF453A" strokeWidth="2" />
-      <text x="812" y="36" fill="#FF453A" fontSize="14" textAnchor="middle" fontFamily={FONT}>guard?</text>
+      <text x="812" y="36" fill="#FF453A" fontSize="14" textAnchor="middle" fontFamily={FONT}>權限把關？</text>
       <text x="90" y="130" fill="#86868B" fontSize="15" textAnchor="middle" fontFamily={FONT}>外部 App</text>
-      <text x="363" y="130" fill="#86868B" fontSize="15" textAnchor="middle" fontFamily={FONT}>元件入口</text>
-      <text x="636" y="130" fill="#86868B" fontSize="15" textAnchor="middle" fontFamily={FONT}>caller</text>
-      <text x="1010" y="138" fill="#FF9F0A" fontSize="15" textAnchor="middle" fontFamily={FONT}>敏感 API</text>
+      <text x="363" y="130" fill="#86868B" fontSize="15" textAnchor="middle" fontFamily={FONT}>對外元件</text>
+      <text x="636" y="130" fill="#86868B" fontSize="15" textAnchor="middle" fontFamily={FONT}>呼叫路徑</text>
+      <text x="1010" y="138" fill="#FF9F0A" fontSize="15" textAnchor="middle" fontFamily={FONT}>敏感功能</text>
     </svg>
   );
 }
@@ -153,7 +153,7 @@ export default function Home() {
       <section className="hero">
         <div className="hero-glow" aria-hidden="true" />
         <div className="hero-copy">
-          <p className="eyebrow rise">ANDROID APP 安全檢查</p>
+          <p className="eyebrow rise">Android App 安全檢查</p>
           <h1 className="rise d1">
             你的 App，
             <br />
@@ -177,15 +177,15 @@ export default function Home() {
       <section className="stats" aria-label="研究成果">
         <p className="stats-note">我們的研究成果（離線評估）</p>
         <div className="stats-grid">
-          <div className="stat reveal"><b>25,358</b><span>顆 APK 組成的研究資料集</span></div>
-          <div className="stat reveal"><b>385</b><span>條路徑由我們逐筆人工檢查</span></div>
-          <div className="stat reveal"><b>74 / 83</b><span>83 個越權案例中，呼叫鏈找回了 74 個</span></div>
-          <div className="stat reveal"><b>0.785</b><span>靜態呼叫鏈拿到的 Macro F1</span></div>
+          <div className="stat reveal"><b>25,358</b><span>不重複的 APK 研究樣本</span></div>
+          <div className="stat reveal"><b>385</b><span>條路徑經過人工逐筆複核</span></div>
+          <div className="stat reveal"><b>74 / 83</b><span>83 條真實越權路徑中，成功找回 74 條</span></div>
+          <div className="stat reveal"><b>0.785</b><span>路徑追蹤的綜合準確度（Macro F1）</span></div>
         </div>
       </section>
 
       <section className="band light" id="how">
-        <p className="kicker">HOW IT WORKS</p>
+        <p className="kicker">運作方式</p>
         <h2 className="reveal">
           只要上傳一個檔案，
           <br />
@@ -196,13 +196,13 @@ export default function Home() {
       </section>
 
       <section className="band dark" id="evidence">
-        <p className="kicker">EVIDENCE FRAMEWORK</p>
+        <p className="kicker">判斷標準</p>
         <h2 className="reveal">
-          我們會確認四件事，
+          層層確認四件事，
           <br />
-          全部符合才算有風險。
+          不輕易誤報。
         </h2>
-        <p className="sub">只要有一件不符合，就不會把它當成漏洞，盡量避免誤報。</p>
+        <p className="sub">四件事都成立才會標示越權；只要有一件被確認不成立，就不會當成漏洞。</p>
         <div className="tiles reveal">
           <div className="tile"><span className="letter" style={{ color: "#30D158" }}>R</span><h3>外面的 App 叫得到它嗎？</h3><p>看設定檔裡這個元件有沒有開放、有沒有設權限。</p></div>
           <div className="tile"><span className="letter" style={{ color: "#BF5AF2" }}>I</span><h3>外面傳進來的資料，會影響它做的事嗎？</h3><p>例如別的 App 能不能決定它要把簡訊傳給誰。</p></div>
@@ -218,8 +218,8 @@ export default function Home() {
           <button className="link-btn" onClick={() => go({ name: "analyze" })}>開始分析 ›</button>
         </div>
         <div className="d reveal">
-          <h3>不確定的，我們不會說得很確定</h3>
-          <p>能確定的才標「成立」，其他會標「有線索」或「待確認」，提醒你再看一眼。</p>
+          <h3>不靠單一分數武斷下定論</h3>
+          <p>各項檢查結果分開列出，有證據才標示風險；無法從程式靜態推斷的地方，會誠實標為「待確認」。</p>
           <button className="link-btn" onClick={() => go({ name: "method" })}>看我們的研究結果 ›</button>
         </div>
       </section>

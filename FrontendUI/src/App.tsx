@@ -36,6 +36,11 @@ export default function App() {
       .finally(() => setReady(true));
   }, []);
 
+  // Every page change starts at the top, also when the link sits at the bottom of a page.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [route.name, route.name === "result" ? route.id : ""]);
+
   useEffect(() => {
     document.body.style.background = route.name === "home" ? "#000" : "#F5F5F7";
   }, [route.name]);

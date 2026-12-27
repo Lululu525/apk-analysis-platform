@@ -142,9 +142,8 @@ export default function Workspace({
   return (
     <main className="page">
       <div className="page-title rise">
-        <p className="mini-kicker">ANALYZE</p>
         <h1>APK 分析</h1>
-        <p>上傳 Android 安裝檔，我們會幫你找出其他 App 也能直接打開的地方，以及它們旁邊的敏感功能。</p>
+        <p>上傳 .apk 檔案後，系統會在不執行 App 的情況下解析設定檔與程式碼，幫你找出可能被外部 App 濫用的地方。</p>
       </div>
 
       <section
@@ -200,7 +199,7 @@ export default function Workspace({
       </section>
 
       <section className="steps rise d2" aria-label="分析流程">
-        <div><span className="badge">1</span><b>上傳</b><span>幫檔案建立專屬編號</span></div>
+        <div><span className="badge">1</span><b>上傳</b><span>建立檔案指紋與分析編號</span></div>
         <div><span className="badge">2</span><b>拆開來看</b><span>讀取設定檔與程式碼</span></div>
         <div><span className="badge">3</span><b>找出風險</b><span>標出開放的元件與敏感功能</span></div>
         <div><span className="badge">4</span><b>拿到報告</b><span>看判斷依據，下載 PDF</span></div>
@@ -210,8 +209,8 @@ export default function Workspace({
         {!user && (
           <div className="guest-bar">
             <div>
-              <b>目前是訪客模式</b>
-              <span>紀錄只存在這個瀏覽器。登入或註冊後會自動保存到帳號，換電腦也看得到。</span>
+              <b>你目前正在使用訪客模式</b>
+              <span>紀錄僅暫存於這台裝置的瀏覽器中。登入後會自動同步到帳號，換電腦也能隨時查看。</span>
             </div>
             <div className="guest-actions">
               <button className="pill sm gray" onClick={() => onAuth("login")}>登入</button>
@@ -220,7 +219,7 @@ export default function Workspace({
           </div>
         )}
         <div className="list-head">
-          <h2>{user ? "我的分析紀錄" : "這個瀏覽器的分析"}{total ? `（${total}）` : ""}</h2>
+          <h2>{user ? "我的分析紀錄" : "本機分析紀錄"}{total ? `（${total}）` : ""}</h2>
           <label className="search">
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="7" fill="none" stroke="#86868B" strokeWidth="2" />
@@ -246,7 +245,7 @@ export default function Workspace({
             <span style={{ textAlign: "right" }}>報告</span>
           </div>
           {samples.length === 0 && !loadError && (
-            <div className="empty">{query ? "找不到符合的樣本。" : "還沒有分析紀錄。上傳第一個 APK 開始吧。"}</div>
+            <div className="empty">{query ? "找不到符合的樣本。" : "目前還沒有任何紀錄，把第一個 APK 拖進來試試看吧！"}</div>
           )}
           {samples.map((s) => {
             const busy = s.status === "queued" || s.status === "running";
