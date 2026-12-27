@@ -46,15 +46,6 @@ export default function Contact({ user }: { user: User | null }) {
 
       <div className="contact rise d1">
         <aside className="contact-info">
-          <div className="info-card">
-            <p className="mini-kicker">TEAM</p>
-            <h3>Apkris 專題團隊</h3>
-            <p>國立臺灣科技大學 資訊工程系</p>
-            <dl>
-              <div><dt>指導教授</dt><dd>鄭欣明 教授</dd></div>
-              <div><dt>組員</dt><dd>陳庭瑜、林之鉉</dd></div>
-            </dl>
-          </div>
           <div className="info-card soft">
             <p className="mini-kicker">TIPS</p>
             <h3>回報分析錯誤時</h3>
