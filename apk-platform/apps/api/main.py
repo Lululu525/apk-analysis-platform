@@ -1,6 +1,8 @@
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, UploadFile, File, HTTPException, Query
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from pydantic import BaseModel
 from celery.result import AsyncResult
 import uuid
@@ -77,7 +79,9 @@ def on_startup():
     init_db()
 
 
-@app.get("/")
+# The built web UI (FrontendUI/dist) is served from "/" at the end of this file,
+# so the API status message lives under /api instead.
+@app.get("/api")
 def root():
     return {
         "message": "APK Analysis Platform API is running",
@@ -418,3 +422,14 @@ def patch_sample_status(sample_id: str, body: StatusUpdateRequest):
 
     row = _row_or_404(sample_id)
     return _serialize_sample_row(row)
+
+
+# ── Web UI ────────────────────────────────────────────────────────────────
+# Serve the production build of the React frontend on the same port as the API.
+# Build it with `npm run build` in FrontendUI. Mounted last so every API route
+# above keeps priority.
+FRONTEND_DIST = Path(
+    os.getenv("FRONTEND_DIST", Path(__file__).resolve().parents[3] / "FrontendUI" / "dist")
+)
+if (FRONTEND_DIST / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")

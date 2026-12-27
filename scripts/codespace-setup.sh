@@ -11,3 +11,4 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 
 npm ci --prefix FrontendUI
+npm run build --prefix FrontendUI
