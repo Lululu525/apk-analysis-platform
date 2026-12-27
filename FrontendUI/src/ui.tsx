@@ -22,7 +22,7 @@ export function go(route: Route) {
 }
 
 export function Logo(_: { dark: boolean }) {
-  return <img src="/apkris-phoenix.png" width={28} height={28} alt="" aria-hidden="true" style={{ display: "block" }} />;
+  return <img src="/apkris-phoenix.png" width={34} height={34} alt="" aria-hidden="true" style={{ display: "block" }} />;
 }
 
 export function Nav({
@@ -38,7 +38,10 @@ export function Nav({
     <header className={`nav ${dark ? "dark" : "light"}`}>
       <button className="brand" onClick={() => go({ name: "home" })} aria-label="Apkris 首頁">
         <Logo dark={dark} />
-        Apkris
+        <span className="brand-copy">
+          <strong>Apkris</strong>
+          <small>Android 元件越權分析</small>
+        </span>
       </button>
       <nav className="nav-links" aria-label="主選單">
         <button

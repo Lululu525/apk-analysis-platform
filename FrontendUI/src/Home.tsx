@@ -1,6 +1,120 @@
+import { useState } from "react";
 import { go } from "./ui";
 
 const FONT = "Inter, 'Noto Sans TC', sans-serif";
+
+const TABS = [
+  {
+    id: "upload",
+    n: "01",
+    label: "上傳分析",
+    kicker: "ANALYZE",
+    title: "拖進一個 APK，剩下交給平台",
+    highlight: "不用安裝 App，也不用準備測試機。",
+    steps: [
+      ["上傳", "建立樣本識別碼與 SHA-256。"],
+      ["解析", "讀取 Manifest、元件、Intent Filter 與 DEX。"],
+      ["判定", "規則、模型與呼叫鏈各自給出結果。"],
+      ["報告", "整理成中文 PDF，可直接下載。"],
+    ],
+    button: "開始分析",
+  },
+  {
+    id: "read",
+    n: "02",
+    label: "看懂結果",
+    kicker: "RESULT",
+    title: "每條路徑，都看得到證據",
+    highlight: "從外部入口一路追到敏感 API。",
+    steps: [
+      ["入口", "哪個元件被 export、誰都能叫得到。"],
+      ["caller", "入口之後經過哪些方法。"],
+      ["sink", "最後碰到哪個敏感 API 或權限。"],
+      ["R / I / S / A", "四個條件逐項標示成立、有線索或待確認。"],
+    ],
+    button: "看判定方式",
+  },
+] as const;
+
+function HowTabs() {
+  const [active, setActive] = useState(0);
+  const tab = TABS[active];
+  return (
+    <div className="how reveal">
+      <div className="seg" role="tablist" aria-label="運作方式">
+        <span className="seg-slider" style={{ transform: `translateX(${active * 100}%)` }} />
+        {TABS.map((t, i) => (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={i === active}
+            className={i === active ? "on" : ""}
+            onClick={() => setActive(i)}
+          >
+            <span>{t.n}</span>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div className="how-panel" key={tab.id}>
+        <div className="how-copy">
+          <p className="mini-kicker">{tab.kicker}</p>
+          <h3>{tab.title}</h3>
+          <p className="how-hl">{tab.highlight}</p>
+          <ol className="badges">
+            {tab.steps.map(([h, d], i) => (
+              <li key={h}>
+                <span className="badge">{i + 1}</span>
+                <div><b>{h}</b><p>{d}</p></div>
+              </li>
+            ))}
+          </ol>
+          <button
+            className="pill lg blue"
+            onClick={() => (active === 0 ? go({ name: "analyze" }) : document.getElementById("evidence")?.scrollIntoView({ behavior: "smooth" }))}
+          >
+            {tab.button} →
+          </button>
+        </div>
+        <div className="how-visual" aria-hidden="true">
+          {active === 0 ? (
+            <div className="mock">
+              <div className="mock-drop">
+                <svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="#2F6BFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                <b>demo_app.apk</b>
+                <span>4.2 MB · SHA-256 3f9a…c21e</span>
+              </div>
+              {["解析 Manifest", "解析 DEX", "規則與模型", "產生報告"].map((t, i) => (
+                <div className="mock-row" key={t} style={{ animationDelay: `${i * 0.35}s` }}>
+                  <span className="dot" />
+                  {t}
+                  <i />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mock">
+              <div className="mock-chain">
+                <div><small>入口</small><b>ExportedActivity</b></div>
+                <em>→</em>
+                <div><small>caller</small><b>handleIntent()</b></div>
+                <em>→</em>
+                <div className="sink"><small>sink</small><b>sendTextMessage</b></div>
+              </div>
+              <div className="mock-risa">
+                <span className="ok">R 成立</span>
+                <span className="warn">I 待確認</span>
+                <span className="info">S 有線索</span>
+                <span className="warn">A 待確認</span>
+              </div>
+              <div className="mock-note">未受保護的 Activity 可被外部 App 觸發，建議設定 exported=false 或加上權限。</div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function HeroChain() {
   return (
@@ -70,23 +184,18 @@ export default function Home() {
       </section>
 
       <section className="band light" id="how">
-        <p className="kicker">運作方式</p>
+        <p className="kicker">HOW IT WORKS</p>
         <h2 className="reveal">
           上傳一個檔案，
           <br />
           拿回一份有證據的報告。
         </h2>
         <p className="sub">APK 只做靜態解析，不會被安裝或執行。分析在背景完成，進度隨時可查。</p>
-        <div className="tiles reveal">
-          <div className="tile"><span className="num">01</span><h3>上傳</h3><p>建立樣本識別碼與 SHA-256。</p></div>
-          <div className="tile"><span className="num">02</span><h3>解析</h3><p>讀取 Manifest、元件、Intent Filter 與 DEX。</p></div>
-          <div className="tile"><span className="num">03</span><h3>判定</h3><p>規則、模型與呼叫鏈各自給出結果。</p></div>
-          <div className="tile"><span className="num">04</span><h3>報告</h3><p>檢視證據，下載中文 PDF。</p></div>
-        </div>
+        <HowTabs />
       </section>
 
       <section className="band dark" id="evidence">
-        <p className="kicker">判定框架</p>
+        <p className="kicker">EVIDENCE FRAMEWORK</p>
         <h2 className="reveal">
           四個問題，
           <br />
